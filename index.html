@@ -623,20 +623,64 @@ const saveFriendInvites = () => { try { localStorage.setItem(INVITE_KEY, JSON.st
 const currentTelegramUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const inviteOwnerId = currentTelegramUser ? String(currentTelegramUser.id) : 'guest';
 const inviteLink = () => 'https://t.me/waveoplayer_bot?start=ref_' + encodeURIComponent(inviteOwnerId);
-function renderFriends() {
+async function renderFriends() {
   const u = currentTelegramUser;
   const displayName = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : 'Твой профиль waveo';
+
   $('#friendMe').textContent = displayName || 'Твой профиль waveo';
   $('#friendTag').textContent = u && u.username ? '@' + u.username : (u ? 'Профиль Telegram' : 'Гостевой профиль · локально');
   $('#friendAvatar').textContent = (displayName[0] || 'W').toUpperCase();
-  $('#inviteCount').textContent = friendInvites.length;
-  $('#pendingCount').textContent = friendInvites.filter(x => x.status === 'pending').length;
-  $('#friendInvites').innerHTML = friendInvites.length ? friendInvites.slice().reverse().map((item, index) => {
-    const realIndex = friendInvites.length - 1 - index;
-    const date = new Date(item.createdAt);
-    const dateLabel = isNaN(date) ? '' : date.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
-    return `<div class="friend-invite-row"><div class="friend-invite-icon">↗</div><div class="meta"><div class="t-name">${esc(item.label || 'Приглашение в waveo')}</div><div class="t-art">${esc(dateLabel)} · ссылка создана</div><div class="friend-status">Ожидает подключения</div></div><button class="friend-remove" data-remove-invite="${realIndex}" aria-label="Удалить приглашение">×</button></div>`;
-  }).join('') : '<div class="panel"><p class="empty" style="padding:20px 8px">Пока никого не приглашали. Создай ссылку — и она появится в этом списке.</p></div>';
+
+  const pending = friendInvites.filter(x => x.status === 'pending');
+  $('#pendingCount').textContent = pending.length;
+
+  if (!tg || !tg.initData) {
+    $('#inviteCount').textContent = '0';
+    $('#friendInvites').innerHTML = '<div class="panel"><p class="empty" style="padding:20px 8px">Открой waveo через Telegram, чтобы увидеть друзей.</p></div>';
+    return;
+  }
+
+  $('#friendInvites').innerHTML = '<div class="panel"><p class="empty" style="padding:20px 8px">Загружаем друзей...</p></div>';
+
+  try {
+    const response = await fetch(FRIENDS_API, {
+      headers: { Authorization: 'tma ' + tg.initData }
+    });
+
+    if (!response.ok) throw new Error('Ошибка загрузки');
+
+    const data = await response.json();
+    const friends = data.friends || [];
+
+    $('#inviteCount').textContent = friends.length;
+
+    const actualFriends = friends.map(friend => `
+      <div class="friend-invite-row">
+        <div class="friend-invite-icon">♪</div>
+        <div class="meta">
+          <div class="t-name">${esc(friend.first_name || 'Пользователь')}</div>
+          <div class="t-art">${friend.username ? '@' + esc(friend.username) : 'Друг в waveo'}</div>
+          <div class="friend-status">Присоединился</div>
+        </div>
+      </div>
+    `).join('');
+
+    const pendingRows = pending.map((item, index) => `
+      <div class="friend-invite-row">
+        <div class="friend-invite-icon">↗</div>
+        <div class="meta">
+          <div class="t-name">${esc(item.label || 'Приглашение в waveo')}</div>
+          <div class="t-art">Ссылка создана</div>
+          <div class="friend-status">Ожидает подключения</div>
+        </div>
+      </div>
+    `).join('');
+
+    $('#friendInvites').innerHTML = actualFriends + pendingRows || '<div class="panel"><p class="empty" style="padding:20px 8px">Пока друзей нет. Поделись ссылкой-приглашением!</p></div>';
+
+  } catch (error) {
+    $('#friendInvites').innerHTML = '<div class="panel"><p class="empty" style="padding:20px 8px">Не удалось загрузить друзей. Попробуй позже.</p></div>';
+  }
 }
 function createFriendInvite() {
   const item = { id: 'inv_' + Date.now(), label: 'Приглашение в waveo', createdAt: new Date().toISOString(), status: 'pending' };
