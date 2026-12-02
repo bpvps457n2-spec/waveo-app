@@ -623,6 +623,7 @@ const saveFriendInvites = () => { try { localStorage.setItem(INVITE_KEY, JSON.st
 const currentTelegramUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const inviteOwnerId = currentTelegramUser ? String(currentTelegramUser.id) : 'guest';
 const inviteLink = () => 'https://t.me/waveoplayer_bot?start=ref_' + encodeURIComponent(inviteOwnerId);
+const FRIENDS_API = 'https://pages-mill-conventions-jill.trycloudflare.com/friends';
 async function renderFriends() {
   const u = currentTelegramUser;
   const displayName = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : 'Твой профиль waveo';
