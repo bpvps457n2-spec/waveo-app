@@ -659,8 +659,7 @@ async function renderFriends() {
       <div class="friend-invite-row">
         <div class="friend-invite-icon">♪</div>
         <div class="meta">
-          <div class="t-name">${esc(friend.first_name || 'Пользователь')}</div>
-          <div class="t-art">${friend.username ? '@' + esc(friend.username) : 'Друг в waveo'}</div>
+<div class="t-name">${esc(friend.first_name && friend.first_name !== '.' ? friend.first_name : 'Пользователь Telegram')}</div>          <div class="t-art">${friend.username ? '@' + esc(friend.username) : 'Друг в waveo'}</div>
           <div class="friend-status">Присоединился</div>
         </div>
       </div>
