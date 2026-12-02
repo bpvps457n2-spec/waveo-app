@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -622,7 +622,7 @@ try { friendInvites = JSON.parse(localStorage.getItem(INVITE_KEY) || '[]'); if (
 const saveFriendInvites = () => { try { localStorage.setItem(INVITE_KEY, JSON.stringify(friendInvites)); } catch(e) {} };
 const currentTelegramUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const inviteOwnerId = currentTelegramUser ? String(currentTelegramUser.id) : 'guest';
-const inviteLink = () => 'https://t.me/waveoplayer_bot?start=waveo_' + encodeURIComponent(inviteOwnerId);
+const inviteLink = () => 'https://t.me/waveoplayer_bot?start=ref_' + encodeURIComponent(inviteOwnerId);
 function renderFriends() {
   const u = currentTelegramUser;
   const displayName = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : 'Твой профиль waveo';
